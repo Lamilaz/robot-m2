@@ -27,3 +27,12 @@ start_capture.ps1
 setup_pair.ps1
 setup_pair.bat
 probe_results.txt
+
+# --- Scratch de diagnostic / scan (one-shot) ---
+diag*.py
+lf_probe.py
+lf_scan.py
+*.out
+track_map.txt
+track_grid.csv
+AUTO_SAVED_INSTANCE_*.ttt*
