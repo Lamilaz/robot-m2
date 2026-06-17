@@ -1,0 +1,29 @@
+# --- Installs lourds / logiciels tiers ---
+CoppeliaSim/
+installers/
+com0com/
+__pycache__/
+*.pyc
+
+# --- Code proprietaire mBlock (extraits de reverse-engineering) : NE PAS COMMITTER ---
+asar_out_*
+*.asar
+
+# --- Captures brutes volumineuses (les .bin extraits, eux, sont versionnes) ---
+*.pcap
+
+# --- Logs ---
+*.log
+
+# --- Scripts de setup machine-specifiques (one-shot) ---
+cleanup_hhd.ps1
+com0com_class_revert.ps1
+com0com_class_test.ps1
+com0com_class_backup.txt
+com0com_config_*.txt
+com0com_list.txt
+hhd_prep.ps1
+start_capture.ps1
+setup_pair.ps1
+setup_pair.bat
+probe_results.txt

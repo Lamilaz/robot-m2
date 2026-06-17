@@ -1,0 +1,71 @@
+==========================================================
+  SIMULATION mBot - Guide d'installation et de configuration
+  Projet : https://github.com/NenadZG/mBot-simulation
+==========================================================
+
+LOGICIELS INSTALLES PAR CLAUDE
+------------------------------
+1. CoppeliaSim 4.1.0 (ex V-REP)  -> C:\mbot-sim\CoppeliaSim\coppeliaSim.exe
+   (version portable, rien a installer, double-clic pour lancer)
+   Choisi car V-REP 3.x n'est plus distribue officiellement ; la 4.1
+   garde toute l'API legacy du script (serie, threaded script,
+   simGetScriptSimulationParameter, vision sensors).
+
+2. com0com (driver de ports serie virtuels, signe, 64 bits)
+   -> installe dans C:\Program Files (x86)\com0com
+   Paire creee :  COM5  <-->  COM6
+   (Remplace VSPE : la VSPE 32 bits gratuite ne marche pas sur Windows 64 bits,
+    la 64 bits est payante. com0com fait la meme chose, gratuitement.)
+
+A TELECHARGER PAR VOUS (anti-bot, impossible en ligne de commande)
+------------------------------------------------------------------
+3. mBlock 5  ->  https://mblock.cc/pages/downloads
+   Choisir "mBlock 5" -> Windows. Installer le .exe telecharge.
+
+==========================================================
+  PRINCIPE
+==========================================================
+mBlock (en mode connecte/live) envoie le protocole serie Makeblock/Orion
+sur un port COM. Le script Lua dans CoppeliaSim ecoute l'autre bout du
+cable virtuel et bouge le robot. Le langage (Scratch ou Python) n'a aucune
+importance cote simulateur : seul compte le flux serie.
+
+   mBlock 5 (Python)  ==COM5==[ com0com ]==COM6==>  CoppeliaSim (script Lua)
+
+==========================================================
+  PROCEDURE A CHAQUE TEST
+==========================================================
+1) Les ports COM5/COM6 existent en permanence (com0com). Rien a refaire.
+
+2) CoppeliaSim :
+   - Lancer C:\mbot-sim\CoppeliaSim\coppeliaSim.exe (accepter la licence au 1er lancement).
+   - File > Open scene...  ->  C:\mBot-simulation\V-REP scenes\Line follower.ttt
+     (ou "Demo room 1.ttt" / "Demo room 2.ttt")
+   - Dans la hierarchie (a gauche), trouver l'objet "mBotScript".
+     Cliquer sur l'icone "Script simulation parameters" a cote de l'icone
+     du child script.
+   - Mettre le parametre "Com port name" = COM6
+     Verifier "Robot power" = true (coche).
+   - Demarrer la simulation (bouton Play triangle bleu).
+
+3) mBlock 5 :
+   - Ouvrir mBlock 5.
+   - Ajouter l'appareil "mBot" (Devices > Add).
+   - Connect > via port serie/USB -> choisir COM5.
+   - Mode "Live"/connecte (PAS "Upload").
+   - Programmer en Python (ou en blocs) et executer : le robot bouge
+     dans CoppeliaSim.
+
+==========================================================
+  NOTES
+==========================================================
+- Les exemples .sb2 (dossier "mBlock projects") sont au format mBlock 3
+  (Scratch 2.0) et risquent de ne pas s'importer dans mBlock 5 : il suffit
+  de reconstruire le programme.
+- Peripheriques simules : moteurs, capteur ultrason, suiveurs de ligne,
+  LEDs, afficheur 7 segments. Non simules : matrice LED, servo, sons.
+- Si CoppeliaSim 4.1 affiche des avertissements de "deprecation" a
+  l'ouverture de la scene, c'est normal (scene faite avec V-REP 3.6),
+  la simulation fonctionne quand meme.
+- Pour verifier/recreer la paire serie :
+    "C:\Program Files (x86)\com0com\setupc.exe" list
