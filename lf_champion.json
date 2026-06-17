@@ -1,0 +1,18 @@
+{
+  "cfg": {
+    "kind": "PD",
+    "kp": 8,
+    "kd": 1,
+    "base": 9
+  },
+  "res": {
+    "score": 9.902,
+    "dist_sur_ligne_m": 4.669,
+    "dist_totale_m": 4.884,
+    "ratio_sur_ligne": 0.957,
+    "boucle_completee": true,
+    "perdu": false,
+    "duree_s": 11.6,
+    "steer_rms": 4.7
+  }
+}

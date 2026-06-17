@@ -1,0 +1,31 @@
+PD kp=5.0 kd=2.0 base=5.0
+{'score': 10.229, 'dist_sur_ligne_m': 4.819, 'dist_totale_m': 4.819, 'ratio_sur_ligne': 1.0, 'boucle_completee': True, 'perdu': False, 'duree_s': 20.8, 'steer_rms': 2.15}
+  x:[-0.51,1.04] y:[-0.41,0.58]  S=depart E=fin o=sur-ligne
+                                                        
+    ooooooooooooooooooo         ooooooooooooooooooo     
+  oo                  ooo     oo                  ooo   
+ oo                     oo   oo                     oo  
+oo                       oo .o                       oo 
+o                         o o                         o 
+o                          oo                         o 
+o                          o                          o 
+o                          o                          o 
+o                          E                          o 
+o                          o                          o 
+oo                         o                         oo 
+ oo                        o                        oo  
+  oooo                     o                      ooo   
+     oooo                  S                   oooo     
+        ooo                                 ooo         
+          oo                               oo           
+            o                             oo            
+            o                             o             
+            oo                           o              
+             o                           o              
+             o                           o              
+             o                          o               
+              o                         o               
+              oo                       oo               
+               oo                     oo                
+                oo                   oo                 
+                  ooooooooooooooooooo                   
