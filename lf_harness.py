@@ -161,18 +161,25 @@ def run(env, controller, budget=40.0, verbose=False, trace=None):
 
 
 def make_controller(kind="P", kp=4.0, kd=1.5, base=4.0, sign=1.0, turbo=0.0):
-    """err = (R - L). base = croisiere (rad/s). turbo : bonus vitesse si err~0."""
+    """err = (R - L). base = croisiere (rad/s).
+    turbo : bonus de vitesse sur les portions "droites".
+    kind="adaptive" : detecte la ligne droite (2 capteurs noir profond) et
+    accelere (base+turbo), ralentit a base en virage. Boost lisse (anti-flicker)."""
     def ctl(L, R, st):
         err = sign * (R - L)
         d = err - st.get("e", 0.0)
         st["e"] = err
         if kind == "bangbang":
             c = kp * (1 if err > 0 else (-1 if err < 0 else 0))
-        elif kind == "PD":
-            c = kp * err + kd * d
-        else:  # P
-            c = kp * err
-        b = base + turbo * max(0.0, 1.0 - abs(err) * 3)
+        else:  # P, PD, adaptive partagent le terme PD
+            c = kp * err + (kd * d if kind in ("PD", "adaptive") else 0.0)
+        if kind == "adaptive":
+            straight = 1.0 if (L < 0.12 and R < 0.12 and abs(d) < 0.05) else 0.0
+            sm = st.get("sm", 0.0) * 0.6 + straight * 0.4  # lissage anti-flicker
+            st["sm"] = sm
+            b = base + turbo * sm
+        else:
+            b = base + turbo * max(0.0, 1.0 - abs(err) * 3)
         return b - c, b + c
     return ctl
 
