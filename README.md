@@ -78,6 +78,12 @@ reproductibles (le temps-réel donnait des résultats non-déterministes inexplo
 robuste au bruit capteur**. Transpilé dans `champion_mbot2.py` (uploadable via
 `protocol.run_program`, 3 constantes à calibrer : `OFFSET_MAX`, `SIGN`, `BASE`).
 
+Recherche exhaustive (~190 configs, 5 structures : P / PD / bang-bang / turbo /
+adaptatif). Le **pur-P l'emporte** : sans terme dérivé, il est insensible au bruit
+capteur (transfert robot réel optimal). L'adaptatif (vite sur droites) complète
+plus vite mais coupe les virages (ratio < 95 %) ; le turbo et le PD agressif
+s'effondrent sous bruit. base ≥ 12 = décrochage au premier virage serré.
+
 ## État (tâches)
 - ✅ Transpilation mbot2 → simu (validée)
 - ✅ Interface unifiée mbot2 + harness multi-environnements
