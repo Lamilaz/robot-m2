@@ -1,18 +1,50 @@
 {
   "cfg": {
     "kind": "PD",
-    "kp": 8,
-    "kd": 1,
-    "base": 9
+    "kp": 11,
+    "kd": 0,
+    "base": 11
   },
   "res": {
-    "score": 9.902,
-    "dist_sur_ligne_m": 4.669,
-    "dist_totale_m": 4.884,
-    "ratio_sur_ligne": 0.957,
+    "score": 10.183,
+    "dist_sur_ligne_m": 4.8,
+    "dist_totale_m": 4.835,
+    "ratio_sur_ligne": 0.993,
     "boucle_completee": true,
     "perdu": false,
-    "duree_s": 11.6,
-    "steer_rms": 4.7
+    "duree_s": 13.8,
+    "steer_rms": 5.15
+  },
+  "robustesse": {
+    "n0.0": {
+      "score": 10.183,
+      "dist_sur_ligne_m": 4.8,
+      "dist_totale_m": 4.835,
+      "ratio_sur_ligne": 0.993,
+      "boucle_completee": true,
+      "perdu": false,
+      "duree_s": 13.8,
+      "steer_rms": 5.15
+    },
+    "n0.05": {
+      "score": 10.23,
+      "dist_sur_ligne_m": 4.82,
+      "dist_totale_m": 4.82,
+      "ratio_sur_ligne": 1.0,
+      "boucle_completee": true,
+      "perdu": false,
+      "duree_s": 13.75,
+      "steer_rms": 5.93
+    },
+    "n0.1": {
+      "score": 5.266,
+      "dist_sur_ligne_m": 1.637,
+      "dist_totale_m": 2.129,
+      "ratio_sur_ligne": 0.769,
+      "boucle_completee": true,
+      "perdu": false,
+      "duree_s": 6.05,
+      "steer_rms": 7.6
+    }
   }
 }

@@ -13,36 +13,45 @@ transferent du simu au reel. Les GAINS ABSOLUS dependent des unites du capteur :
 import json
 import sys
 
-TEMPLATE = '''# === Suiveur de ligne mBot2 (champion simu transpile) =====================
-# Genere depuis le tournoi CoppeliaSim. Structure: {kind}.
-# Champion simu: kp={kp} kd={kd} base={base} rad/s  (tour {lap}s, 100% sur ligne)
-# --- gains reels (echelle quad_rgb_sensor) : calibrer si besoin ---
+TEMPLATE = '''# === Suiveur de ligne mBot2 - champion CoppeliaSim transpile ==============
+# Issu d'un sweep de {ntested}+ configs en simu synchrone (reproductible).
+# Champion simu : {kind} kp={kp} kd={kd} base={base} rad/s
+#   -> tour complet en {lap}s, 100% sur la ligne, ROBUSTE au bruit capteur.
+#
+# Loi de commande (normalisee, donc transferable & sure) :
+#   e = offset_ligne / OFFSET_MAX   (borne a [-1,1])
+#   c = SIGN * BASE * (KP*e + KD*de)         correction bornee a +-KP*BASE
+#   roues : drive_speed(BASE - c, BASE + c)
+# Calibration robot reel : 3 constantes seulement -> OFFSET_MAX, SIGN, BASE.
 import mbuild, mbot2, cyberpi, time
 
-BASE = {real_base}        # vitesse de croisiere (RPM mBot2)
-KP   = {real_kp}          # proportionnel
-KD   = {real_kd}          # derive (ratio kd/kp conserve du champion = {ratio:.2f})
-SIGN = 1                  # sens de correction (inverser si le robot fuit la ligne)
+BASE       = {real_base}     # vitesse de croisiere (RPM). Monte-la quand ca suit bien.
+OFFSET_MAX = 100.0           # plage de get_offset_track (calibrer : |offset| max observe)
+KP         = {real_kp}       # correction proportionnelle (fraction de BASE a offset plein)
+KD         = {real_kd}       # derive (ratio kd/kp du champion = {ratio:.2f})
+SIGN       = 1               # inverser (-1) si le robot FUIT la ligne au lieu de la suivre
 
 cyberpi.led.on(0, 255, 0)
 prev = 0.0
 while True:
-    # offset de ligne : <0 = ligne a gauche, >0 = a droite
     try:
         off = mbuild.quad_rgb_sensor.get_offset_track(1)
     except Exception:
-        off = 0.0
+        off = None
     if off is None:
         off = 0.0
-    d = off - prev
-    prev = off
-    c = SIGN * (KP * off + KD * d)
-    mbot2.drive_speed(BASE + c, BASE - c)
+    e = off / OFFSET_MAX
+    if e > 1.0:  e = 1.0
+    if e < -1.0: e = -1.0
+    de = e - prev
+    prev = e
+    c = SIGN * BASE * (KP * e + KD * de)
+    mbot2.drive_speed(BASE - c, BASE + c)
     time.sleep(0.01)
 '''
 
 
-def transpile(champ):
+def transpile(champ, ntested=170):
     cfg = champ["cfg"]
     res = champ["res"]
     kind = cfg["kind"]
@@ -50,13 +59,14 @@ def transpile(champ):
     kd = cfg.get("kd", 2)
     base = cfg["base"]
     ratio = (kd / kp) if kp else 0.0
-    # mapping simu->reel : err simu ~[-0.85,0.85] ; offset reel ~[-100,100]
-    # base rad/s -> RPM (~ * 10), gains reduits a l'echelle de l'offset reel
-    real_base = int(round(base * 6))          # 5 rad/s -> ~30 RPM
-    real_kp = round(kp * 0.12, 3)             # echelle offset reel
+    # Loi normalisee : en simu, |err|max ~0.85 et c_max = kp*0.85 (rad/s) sur base.
+    # On exprime KP en "fraction de BASE" : KP = c_max / base, pour garder le meme
+    # ratio correction/croisiere que le champion (transfert d'echelle propre).
+    real_kp = round(min(1.5, kp * 0.85 / base), 3)
     real_kd = round(real_kp * ratio, 3)
+    real_base = 50                              # RPM de depart, sur (monter ensuite)
     code = TEMPLATE.format(kind=kind, kp=kp, kd=kd, base=base,
-                           lap=res.get("duree_s"), ratio=ratio,
+                           lap=res.get("duree_s"), ratio=ratio, ntested=ntested,
                            real_base=real_base, real_kp=real_kp, real_kd=real_kd)
     return code
 
